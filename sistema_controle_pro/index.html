@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Controle de Propostas</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+</head>
+<body>
+
+    <header>
+        <h1>Sistema de Controle de Propostas</h1>
+        <p>Gestão Inteligente de Propostas e Faturamento</p>
+    </header>
+
+    <nav>
+        <button id="btnDashboard" class="active">Dashboard</button>
+        <button id="btnInserir">Inserir Proposta</button>
+        <button id="btnConsultar">Consultar</button>
+        <button id="btnCobranca">Lista de Cobrança</button>
+    </nav>
+
+    <main>
+        <section id="dashboard" class="content active">
+            <div class="kpi-grid">
+                <div class="kpi-card"><p>Propostas Concluídas</p><h2 id="kpi-concluidas">0</h2></div>
+                <div class="kpi-card"><p>Em Execução</p><h2 id="kpi-execucao">0</h2></div>
+                <div class="kpi-card"><p>Em Aberto</p><h2 id="kpi-aberto">0</h2></div>
+                <div class="kpi-card"><p>Aguardando Aprovação</p><h2 id="kpi-aguardando">0</h2></div>
+                <div class="kpi-card"><p>Sendo Elaborada</p><h2 id="kpi-elaborada">0</h2></div>
+                <div class="kpi-card"><p>Canceladas</p><h2 id="kpi-canceladas">0</h2></div>
+            </div>
+            <div class="kpi-grid-valores">
+                 <div class="kpi-card valor"><p>Valor Total Propostas</p><h2 id="kpi-valor-total">R$ 0,00</h2></div>
+                <div class="kpi-card valor"><p>Valor em Aberto</p><h2 id="kpi-valor-aberto">R$ 0,00</h2></div>
+                <div class="kpi-card valor"><p>Valor Total Faturado</p><h2 id="kpi-valor-faturado">R$ 0,00</h2></div>
+            </div>
+
+            <div class="charts-grid">
+                <div class="chart-container"><h3>Propostas por Status</h3><canvas id="statusPizzaChart"></canvas></div>
+                <div class="chart-container"><h3>Faturamento por Mês (Ano Atual)</h3><canvas id="faturamentoMesChart"></canvas></div>
+                <div class="chart-container"><h3>Evolução Anual (Valores)</h3><canvas id="evolucaoAnualChart"></canvas></div>
+                 <div class="chart-container"><h3>Valor em Aberto por Solicitante</h3><canvas id="solicitanteChart"></canvas></div>
+            </div>
+        </section>
+
+        <section id="inserir-proposta" class="content">
+            <form id="form-proposta">
+                <div class="form-row"><div class="form-group"><label for="numProposta">Nº Proposta*</label><input type="text" id="numProposta" required></div><div class="form-group"><label for="solicitante">Solicitante*</label><input type="text" id="solicitante" required></div></div>
+                 <div class="form-group"><label for="descritivo">Descritivo</label><textarea id="descritivo" rows="3"></textarea></div>
+                <div class="form-row"><div class="form-group"><label for="aplicacao">Aplicação*</label><select id="aplicacao" required><option value="">Selecione...</option><option value="Manutenção">Manutenção</option><option value="Engenharia">Engenharia</option><option value="Externo">Externo</option><option value="Outros">Outros</option></select></div><div class="form-group"><label for="dataEnvio">Data Envio*</label><input type="date" id="dataEnvio" required></div></div>
+                <div class="form-row"><div class="form-group"><label for="status">Status*</label><select id="status" required><option value="">Selecione...</option><option value="Concluído">Concluído</option><option value="Em Andamento">Em Andamento</option><option value="Sendo Elaborada">Sendo Elaborada</option><option value="Aguardando Aprovação">Aguardando Aprovação</option><option value="Cancelado">Cancelado</option></select></div><div class="form-group"><label for="colocacaoPedido">Colocação Pedido*</label><select id="colocacaoPedido" required><option value="">Selecione...</option><option value="OK">OK</option><option value="N/A">N/A</option><option value="Em Aberto">Em Aberto</option></select></div></div>
+                <div class="form-row"><div class="form-group"><label for="numPedido">Nº Pedido</label><input type="text" id="numPedido"></div><div class="form-group" id="faturamento-group" style="display: none;"><label for="faturamento">Faturamento</label><select id="faturamento"><option value="">Selecione...</option><option value="100%">100%</option><option value="Parcial">Parcial</option><option value="Aguardando">Aguardando</option></select></div></div>
+                <div class="form-row"><div class="form-group"><label for="valor">Valor (R$)*</label><input type="text" id="valor" required placeholder="1.234,56"></div></div>
+                <div class="form-group"><label for="observacao">Observação</label><textarea id="observacao" rows="3"></textarea></div>
+                <button type="submit" class="btn-submit">Salvar Proposta</button>
+            </form>
+        </section>
+
+        <section id="consultar" class="content">
+            <div class="filter-container"><input type="text" id="searchInput" placeholder="Buscar..."><select id="statusFilter"><option value="">Todos os Status</option><option value="Concluído">Concluído</option><option value="Em Andamento">Em Andamento</option><option value="Sendo Elaborada">Sendo Elaborada</option><option value="Aguardando Aprovação">Aguardando Aprovação</option><option value="Cancelado">Cancelado</option></select><button id="export-btn">Exportar para XLSX</button></div>
+            <div class="table-wrapper"><table id="propostas-table"><thead><tr><th>Nº Proposta</th><th>Descritivo</th><th>Solicitante</th><th>Aplicação</th><th>Data Envio</th><th>Status</th><th>Colocação</th><th>Nº Pedido</th><th>Faturamento</th><th>Valor</th><th>Ações</th></tr></thead><tbody></tbody></table></div>
+        </section>
+
+        <section id="lista-cobranca" class="content">
+            <h2>Propostas com Pedido "Em Aberto"</h2><button id="btnGerarEmail">Gerar E-mail de Cobrança</button>
+            <div class="table-wrapper"><table id="cobranca-table"><thead><tr><th>Nº Proposta</th><th>Descritivo</th><th>Solicitante</th><th>Data Envio</th><th>Valor</th></tr></thead><tbody></tbody></table></div>
+            <div id="email-preview" style="display:none; margin-top: 20px;"><h3>Pré-visualização do E-mail</h3><textarea id="email-content" rows="15" style="width: 100%;"></textarea></div>
+        </section>
+    </main>
+
+    <script src="script.js"></script>
+</body>
+</html>
